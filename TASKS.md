@@ -1,11 +1,11 @@
 # TASKS.md — Vamsi Herbalife Business Management System
 
 ## Current Project State
-- **Active Feature:** `F09` — Twice-Daily WhatsApp Alerts & Scheduler *(planned, awaiting approval)*
-- **Active Task:** None (`F09-T01` planned, awaiting approval)
+- **Active Feature:** `F10` — End-to-End Integration, UAT & Streamlit Cloud Deployment *(planned, awaiting approval)*
+- **Active Task:** None (`F10-T01` planned, awaiting approval)
+- **Last Verified Task:** `F09-T03` — `ui/alerts_view.py` + `app.py` + `.github/workflows/whatsapp_alerts.yml` (live browser screenshots verified `2026-12-22` IST date, `56` low-stock + `1` due team return, `dry_run` `SENT`, missing Meta secrets `FAILED` cleanly without leaking values on 2026-12-22; **`F09` Feature Gate `VERIFIED`**)
 - **Last Verified Task:** `F08-T03` — `ui/dashboard_view.py` + `app.py` default home wiring (live browser screenshot verified 100% reconciliation: `7` units, `₹8,722.00` Owner / `₹15,253.00` MRP, `56` low-stock, `₹0.00` sales/GP, `₹500.00` collections, `₹1,000.00` dues, `1 (2 units)` borrowed in on 2026-12-22; **`F08` Feature Gate `VERIFIED`**)
-- **Last Verified Task:** `F07-T03` — `ui/exchanges_view.py` + `app.py` wiring (live browser screenshot verified `EXG-08508A1860E1` `BORROWED_IN` `4114 × 2`, `₹2,492.00` value, `0` overdue for `2026-12-22`, stock-effect hint on 2026-12-21; **`F07` Feature Gate `VERIFIED`**)
-- **Git State:** `main` tracking `origin/main` (`https://github.com/maheshuma94940-sudo/herbalife-inventory.git`); `F07` pushed (`b7ada52`).
+- **Git State:** `main` tracking `origin/main` (`https://github.com/maheshuma94940-sudo/herbalife-inventory.git`); `F08` pushed (`6d514e4`).
 - **Environment & Verification Notes:**
   - Local folder (`C:\Uma\Rudransh AI Labs\Client Projects\Vamsi`), PowerShell, and Git (`2.56.1.windows.2`) are `VERIFIED_AVAILABLE`.
   - Windows agent sandbox blocks `py.exe`/`python.exe` (`WindowsApps` aliases / user-profile Python 3.12 outside connected folders). Pure-Python checks run in Cloud VM (`Python 3.11.2`); local `py -m py_compile` & `py -m pytest -q` (`pytest 9.2.0` confirmed on user's machine) follow `VERIFICATION_BLOCKED` → user local run → `VERIFIED` protocol.
@@ -15,7 +15,7 @@
   - Negative Stock Policy: **Strictly block** unauthorized negative stock (`ASSUMPTION`).
   - `529K` Dates Caramel Pack Size: Tagged as `500 gms` based on merged 500 gms price/VP block (`ASSUMPTION`).
 - **Known Defects / Blockers:** None.
-- **Next Eligible Task (Pending Approval):** `F09-T01` — `alerts_service.py` (IST twice-daily summary builder combining low-stock + due client payments + due team exchanges, Meta Cloud API default adapter, Twilio/CallMeBot pluggable interface, `Alerts_Log` slot deduplication, zero secret/phone logging).
+- **Next Eligible Task (Pending Approval):** `F10-T01` — `tests/test_e2e_integration.py` (full end-to-end lifecycle & financial/stock reconciliation across Auth, Settings, 57-SKU Catalog, Opening Stock, Multi-Item Sales, Partial Payments, Opening Dues, Team Exchanges, Dashboard & WhatsApp Alerts).
 
 ---
 
@@ -109,10 +109,19 @@
 
 ---
 
-## Feature `F09` — Twice-Daily WhatsApp Alerts & Scheduler (`PLANNED`)
+## Feature `F09` — Twice-Daily WhatsApp Alerts & Scheduler (`VERIFIED`)
+
+| Task ID | Objective | Dependencies | Status | Verification Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| **F09-T01** | Implement `alerts_service.py` (combined IST summary message for low-stock + due client payments + due team exchanges, triggers if ANY section non-empty, `Alerts_Log` slot deduplication, pluggable Meta Cloud API / Twilio / CallMeBot adapter, zero secret/phone logging) + `scripts/send_scheduled_alerts.py` | `F04`, `F06`, `F07` | `VERIFIED` | `py -m pytest -q` passed (`54 passed in 2.13s` total across all 9 test files) on 2026-12-22. |
+| **F09-T02** | Add `tests/test_alerts.py` (trigger when 0 low-stock but dues exist, slot deduplication morning/evening IST, dry-run/test mode, adapter error logging without leaking secrets/phone numbers) | `F09-T01` | `VERIFIED` | `py -m pytest -q` passed (`54 passed in 2.13s` total across all 9 test files) on 2026-12-22. |
+| **F09-T03** | Build `ui/alerts_view.py`, wire into `app.py` (Preview, Test Send, History Log), and create `.github/workflows/whatsapp_alerts.yml` (9 AM & 8 PM IST cron: `30 3 * * *` and `30 14 * * *` UTC) | `F09-T02` | `VERIFIED` | Live browser screenshots verified on 2026-12-22 (`2026-12-22` IST, `56` low-stock + `1` due team return, `dry_run` `SENT`, missing Meta secrets `FAILED` cleanly without leaking values). |
+
+---
+
+## Feature `F10` — End-to-End Integration, UAT & Streamlit Cloud Deployment (`PLANNED`)
 
 | Task ID | Proposed Objective | Dependencies | Status | Verification Evidence |
 | :--- | :--- | :--- | :--- | :--- |
-| **F09-T01** | Implement `alerts_service.py` (combined IST summary message for low-stock + due client payments + due team exchanges, triggers if ANY section non-empty, `Alerts_Log` slot deduplication, pluggable Meta Cloud API / Twilio / CallMeBot adapter, zero secret/phone logging) + `scripts/send_scheduled_alerts.py` | `F04`, `F06`, `F07` | `PLANNED` | — |
-| **F09-T02** | Add `tests/test_alerts.py` (trigger when 0 low-stock but dues exist, slot deduplication morning/evening IST, dry-run/test mode, adapter error logging without leaking secrets/phone numbers) | `F09-T01` | `PLANNED` | — |
-| **F09-T03** | Build `ui/alerts_view.py`, wire into `app.py` (Preview, Test Send, History Log), and create `.github/workflows/whatsapp_alerts.yml` (9 AM & 8 PM IST cron: `30 3 * * *` and `30 14 * * *` UTC) | `F09-T02` | `PLANNED` | — |
+| **F10-T01** | Add `tests/test_e2e_integration.py` (full V1 business lifecycle + financial/stock reconciliation across all 8 tables, fail-fast production guard, and scheduled CLI dry-run smoke test) | `F08`, `F09` | `PLANNED` | — |
+| **F10-T02** | Update `README.md` with complete Streamlit Community Cloud, Google Sheets service account, Meta WhatsApp Cloud API, and GitHub Actions secrets deployment guide + `.streamlit/secrets.toml.example` & UAT checklist | `F10-T01` | `PLANNED` | — |

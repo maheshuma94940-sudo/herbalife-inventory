@@ -1,0 +1,62 @@
+name: Twice-Daily WhatsApp Alerts (IST)
+
+on:
+  schedule:
+    # 09:00 AM Asia/Kolkata == 03:30 UTC
+    - cron: "30 3 * * *"
+    # 08:00 PM Asia/Kolkata == 14:30 UTC
+    - cron: "30 14 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "IST slot to run"
+        required: true
+        default: "AUTO"
+        type: choice
+        options:
+          - AUTO
+          - MORNING_09
+          - EVENING_20
+      dry_run:
+        description: "Dry run (build & log without sending WhatsApp)"
+        required: true
+        default: true
+        type: boolean
+
+jobs:
+  send-whatsapp-alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run scheduled WhatsApp alert dispatcher
+        env:
+          APP_ENV: production
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          META_WA_ACCESS_TOKEN: ${{ secrets.META_WA_ACCESS_TOKEN }}
+          META_WA_PHONE_NUMBER_ID: ${{ secrets.META_WA_PHONE_NUMBER_ID }}
+          META_WA_API_VERSION: ${{ secrets.META_WA_API_VERSION }}
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_WHATSAPP_FROM: ${{ secrets.TWILIO_WHATSAPP_FROM }}
+          CALLMEBOT_API_KEY: ${{ secrets.CALLMEBOT_API_KEY }}
+          ALERT_RECIPIENT_PHONE: ${{ secrets.ALERT_RECIPIENT_PHONE }}
+        run: |
+          SLOT="${{ github.event.inputs.slot || 'AUTO' }}"
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            python scripts/send_scheduled_alerts.py --slot "$SLOT" --dry-run
+          else
+            python scripts/send_scheduled_alerts.py --slot "$SLOT"
+          fi

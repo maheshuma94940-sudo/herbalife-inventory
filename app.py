@@ -20,6 +20,7 @@ from auth import (
     login_session,
     logout_session,
 )
+from alerts_service import AlertsService
 from catalog_service import CatalogService
 from dashboard_service import DashboardService
 from exchanges_service import ExchangesService
@@ -38,6 +39,7 @@ from storage import (
     StorageError,
     get_storage,
 )
+from ui.alerts_view import render_alerts_view
 from ui.catalog_view import render_catalog_view
 from ui.dashboard_view import render_dashboard_view
 from ui.exchanges_view import render_exchanges_view
@@ -301,6 +303,13 @@ def main() -> None:
         exchanges_service,
         settings_service,
     )
+    alerts_service = AlertsService(
+        storage,
+        inventory_service,
+        payments_service,
+        exchanges_service,
+        settings_service,
+    )
     try:
         current_settings = settings_service.get_all_settings()
         catalog_service.seed_missing_products(
@@ -329,6 +338,13 @@ def main() -> None:
         render_dashboard_view(
             dashboard_service,
             owner_cost_tier=current_settings["owner_cost_tier"],
+        )
+    elif selected_page == "WhatsApp Alerts":
+        render_alerts_view(
+            alerts_service,
+            whatsapp_provider=current_settings["whatsapp_provider"],
+            whatsapp_alerts_enabled=current_settings["whatsapp_alerts_enabled"].upper() == "TRUE",
+            secrets_map=secrets_map,
         )
     elif selected_page == "Team Exchanges":
         render_exchanges_view(
