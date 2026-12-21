@@ -1,0 +1,34 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Secrets & Credentials (NEVER COMMIT)
+.env
+.env.*
+.streamlit/secrets.toml
+credentials.json
+*service_account*.json
+*.pem
+*.key
+
+# Local Dev Data & Customer Exports (NEVER COMMIT)
+local_data/
+*.csv
+*.xlsx
+*.xls
+*.log
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
