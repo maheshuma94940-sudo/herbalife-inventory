@@ -20,6 +20,7 @@ from auth import (
     login_session,
     logout_session,
 )
+from catalog_service import CatalogService
 from settings_service import (
     SettingsService,
     SettingsValidationError,
@@ -32,12 +33,13 @@ from storage import (
     StorageError,
     get_storage,
 )
+from ui.catalog_view import render_catalog_view
 
 
 NAV_PAGES: tuple[str, ...] = (
+    "Catalog & Prices",
     "Settings",
     "Dashboard",
-    "Catalog & Prices",
     "Inventory & Stock",
     "Sales & Billing",
     "Payments & Dues",
@@ -276,10 +278,14 @@ def main() -> None:
         st.stop()
 
     settings_service = SettingsService(storage)
+    catalog_service = CatalogService(storage)
     try:
         current_settings = settings_service.get_all_settings()
+        catalog_service.seed_missing_products(
+            default_min_threshold=int(current_settings["default_min_threshold"])
+        )
     except StorageError as exc:
-        st.error(f"Failed to read Settings table: {exc}")
+        st.error(f"Failed to read Settings or seed Catalog: {exc}")
         st.stop()
 
     env_label = _resolve_setting_value("APP_ENV", secrets_map, default="development").upper()
@@ -296,7 +302,12 @@ def main() -> None:
             logout_session(st.session_state)
             st.rerun()
 
-    if selected_page == "Settings":
+    if selected_page == "Catalog & Prices":
+        render_catalog_view(
+            catalog_service,
+            owner_cost_tier=current_settings["owner_cost_tier"],
+        )
+    elif selected_page == "Settings":
         _render_settings_page(settings_service)
     else:
         _render_upcoming_module(selected_page)

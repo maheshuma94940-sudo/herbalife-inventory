@@ -1,10 +1,10 @@
 # TASKS.md — Vamsi Herbalife Business Management System
 
 ## Current Project State
-- **Active Feature:** `F03` — Official 57-SKU Catalog, Filters & Tier Pricing *(planned, awaiting approval)*
-- **Active Task:** None (`F03-T01` planned, awaiting approval)
-- **Last Verified Task:** `F02-T03` — `app.py` Streamlit shell (live login + Settings UI verified in browser on 2026-12-21; **`F02` Feature Gate `VERIFIED`**)
-- **Git State:** `main` tracking `origin/main` (`https://github.com/maheshuma94940-sudo/herbalife-inventory.git`); root commit `2f93938` (`F00` + `F01`) pushed; `F02` uncommitted locally.
+- **Active Feature:** `F04` — Inventory Ledger, Opening Stock & Custom Thresholds *(planned, awaiting approval)*
+- **Active Task:** None (`F04-T01` planned, awaiting approval)
+- **Last Verified Task:** `F03-T03` — `ui/catalog_view.py` + `app.py` integration (live browser screenshot verified `57 / 57` SKUs, 15 categories, cascading filters & official prices on 2026-12-21; **`F03` Feature Gate `VERIFIED`**)
+- **Git State:** `main` tracking `origin/main` (`https://github.com/maheshuma94940-sudo/herbalife-inventory.git`); `F02` pushed (`179e926`); `F03` ready for commit/push.
 - **Environment & Verification Notes:**
   - Local folder (`C:\Uma\Rudransh AI Labs\Client Projects\Vamsi`), PowerShell, and Git (`2.56.1.windows.2`) are `VERIFIED_AVAILABLE`.
   - Windows agent sandbox blocks `py.exe`/`python.exe` (`WindowsApps` aliases / user-profile Python 3.12 outside connected folders). Pure-Python checks run in Cloud VM (`Python 3.11.2`); local `py -m py_compile` & `py -m pytest -q` (`pytest 9.2.0` confirmed on user's machine) follow `VERIFICATION_BLOCKED` → user local run → `VERIFIED` protocol.
@@ -14,7 +14,7 @@
   - Negative Stock Policy: **Strictly block** unauthorized negative stock (`ASSUMPTION`).
   - `529K` Dates Caramel Pack Size: Tagged as `500 gms` based on merged 500 gms price/VP block (`ASSUMPTION`).
 - **Known Defects / Blockers:** None.
-- **Next Eligible Task (Pending Approval):** `F03-T01` — Verified 57-SKU `catalog_data.py` (exact PDF prices, VP, 15 categories, 7 exclusions).
+- **Next Eligible Task (Pending Approval):** `F04-T01` — `inventory_service.py` (audit-safe stock ledger, negative-stock guard, opening stock Excel/CSV template & importer, custom thresholds).
 
 ---
 
@@ -48,10 +48,20 @@
 
 ---
 
-## Feature `F03` — Official 57-SKU Catalog, Filters & Tier Pricing (`PLANNED`)
+## Feature `F03` — Official 57-SKU Catalog, Filters & Tier Pricing (`VERIFIED`)
+
+| Task ID | Objective | Dependencies | Status | Verification Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| **F03-T01** | Create verified `catalog_data.py` (57 Nutrition SKUs, 34 base products, 15 categories, 285 exact PDF prices, VP, PDF page refs, 7 exclusions) + `catalog_service.py` (seed/sync to `Products_Master`, tier lookup, cascading filter helpers) | `F01`, `F02` | `VERIFIED` | Extracted live from `original _ HerbaLife.pdf` via `pdfplumber`; user confirmed local `py -m py_compile catalog_data.py catalog_service.py` passed on 2026-12-21. |
+| **F03-T02** | Add `tests/test_catalog.py` (verify 57 SKUs, 15 category counts, 285 exact prices, monotonicity, `080K` vs `1291` quirk, 7 exclusions absent, cascading filters) | `F03-T01` | `VERIFIED` | `py -m pytest -q` passed (`27 passed in 0.63s` total across `test_storage.py` + `test_auth_and_settings.py` + `test_catalog.py`) on 2026-12-21. |
+| **F03-T03** | Build `ui/catalog_view.py` and wire into `app.py` (`All Products` view, `Category → Base Product → Flavor → Pack Size/Unit` cascading filters, instant SKU/name search, Customer Discount Level dropdown) | `F03-T02` | `VERIFIED` | Live browser screenshot verified on 2026-12-21 (`57 / 57` SKUs, 15 categories, cascading filters, MRP + Owner Cost 50% columns rendered cleanly). |
+
+---
+
+## Feature `F04` — Inventory Ledger, Opening Stock & Custom Thresholds (`PLANNED`)
 
 | Task ID | Proposed Objective | Dependencies | Status | Verification Evidence |
 | :--- | :--- | :--- | :--- | :--- |
-| **F03-T01** | Create verified `catalog_data.py` (57 Nutrition SKUs, 34 base products, 15 categories, 285 exact PDF prices, VP, PDF page refs, 7 exclusions) + `catalog_service.py` (seed/sync to `Products_Master`, tier lookup, cascading filter helpers) | `F01`, `F02` | `PLANNED` | — |
-| **F03-T02** | Add `tests/test_catalog.py` (verify 57 SKUs, 15 category counts, 285 exact prices, monotonicity, `080K` vs `1291` quirk, 7 exclusions absent, cascading filters) | `F03-T01` | `PLANNED` | — |
-| **F03-T03** | Build `ui/catalog_view.py` and wire into `app.py` (`All Products` view, `Category → Base Product → Flavor → Pack Size/Unit` cascading filters, instant SKU/name search, Customer Discount Level dropdown) | `F03-T02` | `PLANNED` | — |
+| **F04-T01** | Implement `inventory_service.py` (audit-safe `Stock_Ledger`, `Current Stock = Valid In - Valid Out`, strict negative-stock guard, linked reversals, low-stock detection with `0 = disabled`, 57-SKU Opening Stock Excel/CSV template generator & idempotent importer) | `F01`, `F03` | `PLANNED` | — |
+| **F04-T02** | Add `tests/test_inventory.py` (stock balance math, negative-stock blocking, linked reversal, threshold `0` suppression, Excel/CSV template & bulk import validation/idempotency) | `F04-T01` | `PLANNED` | — |
+| **F04-T03** | Build `ui/inventory_view.py` and wire live `stock_by_sku` into `app.py` & `Catalog & Prices` (Stock Summary, Manual Opening Stock/Purchase/Adjustment, 57-SKU Excel/CSV upload/download, Per-SKU threshold editor) | `F04-T02` | `PLANNED` | — |

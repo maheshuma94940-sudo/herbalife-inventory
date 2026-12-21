@@ -11,8 +11,8 @@
 | **F00** | Discovery, Requirements, PDF Audit & Governance | None | `VERIFIED` *(3/3 tasks verified)* |
 | **F01** | Foundation, Storage Abstraction & Transaction Integrity | F00 | `VERIFIED` *(3/3 tasks verified; 13/13 pytest passed)* |
 | **F02** | Single-Owner Authentication, Navigation & Settings | F01 | `VERIFIED` *(3/3 tasks verified; 21/21 pytest + live browser verified)* |
-| **F03** | Official 57-SKU Catalog, Filters & Tier Pricing | F01, F02 | `PLANNED` *(awaiting user approval to start F03-T01)* |
-| **F04** | Inventory Ledger, Opening Stock & Custom Thresholds | F01, F03 | `PLANNED` |
+| **F03** | Official 57-SKU Catalog, Filters & Tier Pricing | F01, F02 | `VERIFIED` *(3/3 tasks verified; 27/27 pytest + live browser verified)* |
+| **F04** | Inventory Ledger, Opening Stock & Custom Thresholds | F01, F03 | `PLANNED` *(awaiting user approval to start F04-T01)* |
 | **F05** | Clients, Multi-Item Billing & Initial Payments | F03, F04 | `PLANNED` |
 | **F06** | Receivables, Subsequent Collections & Opening Dues | F05 | `PLANNED` |
 | **F07** | Inter-Team Borrowed/Lent Exchanges & Settlements | F04 | `PLANNED` |
