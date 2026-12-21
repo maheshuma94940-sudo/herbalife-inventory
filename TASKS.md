@@ -1,10 +1,10 @@
 # TASKS.md — Vamsi Herbalife Business Management System
 
 ## Current Project State
-- **Active Feature:** `F04` — Inventory Ledger, Opening Stock & Custom Thresholds *(planned, awaiting approval)*
-- **Active Task:** None (`F04-T01` planned, awaiting approval)
-- **Last Verified Task:** `F03-T03` — `ui/catalog_view.py` + `app.py` integration (live browser screenshot verified `57 / 57` SKUs, 15 categories, cascading filters & official prices on 2026-12-21; **`F03` Feature Gate `VERIFIED`**)
-- **Git State:** `main` tracking `origin/main` (`https://github.com/maheshuma94940-sudo/herbalife-inventory.git`); `F02` pushed (`179e926`); `F03` ready for commit/push.
+- **Active Feature:** `F05` — Clients, Multi-Item Billing & Initial Payments *(planned, awaiting approval)*
+- **Active Task:** None (`F05-T01` planned, awaiting approval)
+- **Last Verified Task:** `F04-T03` — `ui/inventory_view.py` + live stock wiring in `app.py` (live browser screenshot verified `4114` qty 5, `₹6,230.00` Owner / `₹10,895.00` MRP, Low-Stock `56` on 2026-12-21; **`F04` Feature Gate `VERIFIED`**)
+- **Git State:** `main` tracking `origin/main` (`https://github.com/maheshuma94940-sudo/herbalife-inventory.git`); `F02` pushed (`179e926`); `F03` & `F04` ready for commit/push.
 - **Environment & Verification Notes:**
   - Local folder (`C:\Uma\Rudransh AI Labs\Client Projects\Vamsi`), PowerShell, and Git (`2.56.1.windows.2`) are `VERIFIED_AVAILABLE`.
   - Windows agent sandbox blocks `py.exe`/`python.exe` (`WindowsApps` aliases / user-profile Python 3.12 outside connected folders). Pure-Python checks run in Cloud VM (`Python 3.11.2`); local `py -m py_compile` & `py -m pytest -q` (`pytest 9.2.0` confirmed on user's machine) follow `VERIFICATION_BLOCKED` → user local run → `VERIFIED` protocol.
@@ -14,7 +14,7 @@
   - Negative Stock Policy: **Strictly block** unauthorized negative stock (`ASSUMPTION`).
   - `529K` Dates Caramel Pack Size: Tagged as `500 gms` based on merged 500 gms price/VP block (`ASSUMPTION`).
 - **Known Defects / Blockers:** None.
-- **Next Eligible Task (Pending Approval):** `F04-T01` — `inventory_service.py` (audit-safe stock ledger, negative-stock guard, opening stock Excel/CSV template & importer, custom thresholds).
+- **Next Eligible Task (Pending Approval):** `F05-T01` — `sales_service.py` (clients directory, multi-item invoices, custom line price override, immutable snapshots, Gross Profit, atomic stock deduction, initial payment & linked reversal).
 
 ---
 
@@ -58,10 +58,20 @@
 
 ---
 
-## Feature `F04` — Inventory Ledger, Opening Stock & Custom Thresholds (`PLANNED`)
+## Feature `F04` — Inventory Ledger, Opening Stock & Custom Thresholds (`VERIFIED`)
+
+| Task ID | Objective | Dependencies | Status | Verification Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| **F04-T01** | Implement `inventory_service.py` (audit-safe `Stock_Ledger`, `Current Stock = Valid In - Valid Out`, strict negative-stock guard, linked reversals, low-stock detection with `0 = disabled`, 57-SKU Opening Stock Excel/CSV template generator & idempotent importer) | `F01`, `F03` | `VERIFIED` | User confirmed local `py -m py_compile inventory_service.py` passed on 2026-12-21. |
+| **F04-T02** | Add `tests/test_inventory.py` (stock balance math, negative-stock blocking, linked reversal, threshold `0` suppression, Excel/CSV template & bulk import validation/idempotency) | `F04-T01` | `VERIFIED` | `py -m pytest -q` passed (`33 passed in 1.20s` total across all 4 test files) on 2026-12-21. |
+| **F04-T03** | Build `ui/inventory_view.py` and wire live `stock_by_sku` into `app.py` & `Catalog & Prices` (Stock Summary, Manual Opening Stock/Purchase/Adjustment, 57-SKU Excel/CSV upload/download, Per-SKU threshold editor) | `F04-T02` | `VERIFIED` | Live browser screenshot verified on 2026-12-21 (`4114` qty `5`, `₹6,230.00` Owner 50%, `₹10,895.00` MRP, Low-Stock `56`). |
+
+---
+
+## Feature `F05` — Clients, Multi-Item Billing & Initial Payments (`PLANNED`)
 
 | Task ID | Proposed Objective | Dependencies | Status | Verification Evidence |
 | :--- | :--- | :--- | :--- | :--- |
-| **F04-T01** | Implement `inventory_service.py` (audit-safe `Stock_Ledger`, `Current Stock = Valid In - Valid Out`, strict negative-stock guard, linked reversals, low-stock detection with `0 = disabled`, 57-SKU Opening Stock Excel/CSV template generator & idempotent importer) | `F01`, `F03` | `PLANNED` | — |
-| **F04-T02** | Add `tests/test_inventory.py` (stock balance math, negative-stock blocking, linked reversal, threshold `0` suppression, Excel/CSV template & bulk import validation/idempotency) | `F04-T01` | `PLANNED` | — |
-| **F04-T03** | Build `ui/inventory_view.py` and wire live `stock_by_sku` into `app.py` & `Catalog & Prices` (Stock Summary, Manual Opening Stock/Purchase/Adjustment, 57-SKU Excel/CSV upload/download, Per-SKU threshold editor) | `F04-T02` | `PLANNED` | — |
+| **F05-T01** | Implement `sales_service.py` (client directory CRUD, multi-item invoice creation with custom selling price override, immutable price/cost snapshots, Gross Profit, atomic stock deduction with repeated-SKU negative-stock guard, initial full/partial/unpaid payment + overpayment block, linked invoice reversal) | `F03`, `F04` | `PLANNED` | — |
+| **F05-T02** | Add `tests/test_sales.py` (client CRUD, multi-line invoice math, Gross Profit, custom override, repeated-SKU negative-stock block, overpayment rejection, linked reversal restoring stock) | `F05-T01` | `PLANNED` | — |
+| **F05-T03** | Build `ui/sales_view.py` and wire into `app.py` (Client Directory, Multi-Item Invoice Builder, Invoice History & Linked Reversal) | `F05-T02` | `PLANNED` | — |

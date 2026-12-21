@@ -21,6 +21,7 @@ from auth import (
     logout_session,
 )
 from catalog_service import CatalogService
+from inventory_service import InventoryService
 from settings_service import (
     SettingsService,
     SettingsValidationError,
@@ -34,13 +35,14 @@ from storage import (
     get_storage,
 )
 from ui.catalog_view import render_catalog_view
+from ui.inventory_view import render_inventory_view
 
 
 NAV_PAGES: tuple[str, ...] = (
+    "Inventory & Stock",
     "Catalog & Prices",
     "Settings",
     "Dashboard",
-    "Inventory & Stock",
     "Sales & Billing",
     "Payments & Dues",
     "Team Exchanges",
@@ -279,13 +281,15 @@ def main() -> None:
 
     settings_service = SettingsService(storage)
     catalog_service = CatalogService(storage)
+    inventory_service = InventoryService(storage, catalog_service)
     try:
         current_settings = settings_service.get_all_settings()
         catalog_service.seed_missing_products(
             default_min_threshold=int(current_settings["default_min_threshold"])
         )
+        stock_by_sku = inventory_service.get_stock_balances()
     except StorageError as exc:
-        st.error(f"Failed to read Settings or seed Catalog: {exc}")
+        st.error(f"Failed to read Settings, Catalog, or Stock Ledger: {exc}")
         st.stop()
 
     env_label = _resolve_setting_value("APP_ENV", secrets_map, default="development").upper()
@@ -302,10 +306,18 @@ def main() -> None:
             logout_session(st.session_state)
             st.rerun()
 
-    if selected_page == "Catalog & Prices":
+    if selected_page == "Inventory & Stock":
+        render_inventory_view(
+            inventory_service,
+            catalog_service,
+            owner_cost_tier=current_settings["owner_cost_tier"],
+            default_min_threshold=int(current_settings["default_min_threshold"]),
+        )
+    elif selected_page == "Catalog & Prices":
         render_catalog_view(
             catalog_service,
             owner_cost_tier=current_settings["owner_cost_tier"],
+            stock_by_sku=stock_by_sku,
         )
     elif selected_page == "Settings":
         _render_settings_page(settings_service)
