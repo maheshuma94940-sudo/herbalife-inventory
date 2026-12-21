@@ -1,10 +1,10 @@
 # TASKS.md — Vamsi Herbalife Business Management System
 
 ## Current Project State
-- **Active Feature:** `F02` — Single-Owner Authentication, Navigation & Settings *(planned, awaiting approval)*
-- **Active Task:** None (`F02-T01` planned, awaiting approval)
-- **Last Verified Task:** `F01-T03` — `tests/test_storage.py` (13/13 `pytest` passed in 0.43s on 2026-12-21; **`F01` Feature Gate `VERIFIED`**)
-- **Git State:** Initialized empty Git repository on `master` (`git version 2.56.1.windows.2`); untracked files, 0 commits.
+- **Active Feature:** `F03` — Official 57-SKU Catalog, Filters & Tier Pricing *(planned, awaiting approval)*
+- **Active Task:** None (`F03-T01` planned, awaiting approval)
+- **Last Verified Task:** `F02-T03` — `app.py` Streamlit shell (live login + Settings UI verified in browser on 2026-12-21; **`F02` Feature Gate `VERIFIED`**)
+- **Git State:** `main` tracking `origin/main` (`https://github.com/maheshuma94940-sudo/herbalife-inventory.git`); root commit `2f93938` (`F00` + `F01`) pushed; `F02` uncommitted locally.
 - **Environment & Verification Notes:**
   - Local folder (`C:\Uma\Rudransh AI Labs\Client Projects\Vamsi`), PowerShell, and Git (`2.56.1.windows.2`) are `VERIFIED_AVAILABLE`.
   - Windows agent sandbox blocks `py.exe`/`python.exe` (`WindowsApps` aliases / user-profile Python 3.12 outside connected folders). Pure-Python checks run in Cloud VM (`Python 3.11.2`); local `py -m py_compile` & `py -m pytest -q` (`pytest 9.2.0` confirmed on user's machine) follow `VERIFICATION_BLOCKED` → user local run → `VERIFIED` protocol.
@@ -14,7 +14,7 @@
   - Negative Stock Policy: **Strictly block** unauthorized negative stock (`ASSUMPTION`).
   - `529K` Dates Caramel Pack Size: Tagged as `500 gms` based on merged 500 gms price/VP block (`ASSUMPTION`).
 - **Known Defects / Blockers:** None.
-- **Next Eligible Task (Pending Approval):** `F02-T01` — `auth.py` + `settings_service.py`.
+- **Next Eligible Task (Pending Approval):** `F03-T01` — Verified 57-SKU `catalog_data.py` (exact PDF prices, VP, 15 categories, 7 exclusions).
 
 ---
 
@@ -38,10 +38,20 @@
 
 ---
 
-## Feature `F02` — Single-Owner Authentication, Navigation & Settings (`PLANNED`)
+## Feature `F02` — Single-Owner Authentication, Navigation & Settings (`VERIFIED`)
+
+| Task ID | Objective | Dependencies | Status | Verification Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| **F02-T01** | Implement `auth.py` (single-owner password/PIN verification via secrets/env, constant-time compare, session expiry, logout, fail-closed) and `settings_service.py` (Owner Cost Tier `25%/35%/42%/50%` default `50%`, default reorder threshold `3`, alert prefs) | `F01` | `VERIFIED` | User confirmed local `py -m py_compile auth.py settings_service.py` passed on 2026-12-21. |
+| **F02-T02** | Add `tests/test_auth_and_settings.py` (fail-closed auth, valid/invalid login, session timeout, logout clear, settings defaults/validation/persistence) | `F02-T01` | `VERIFIED` | `py -m pytest -q` passed (`21 passed in 2.00s` total across `test_storage.py` + `test_auth_and_settings.py`) on 2026-12-21. |
+| **F02-T03** | Create `app.py` Streamlit shell (login gate blocking unauthenticated data access, sidebar navigation, logout, and working Settings page) | `F02-T02` | `VERIFIED` | Live browser screenshot verified on 2026-12-21 (`Vamsi Herbalife Nutrition`, `Owner Cost Tier: 50%`, `Env: DEVELOPMENT`, navigation & Settings form rendered cleanly). |
+
+---
+
+## Feature `F03` — Official 57-SKU Catalog, Filters & Tier Pricing (`PLANNED`)
 
 | Task ID | Proposed Objective | Dependencies | Status | Verification Evidence |
 | :--- | :--- | :--- | :--- | :--- |
-| **F02-T01** | Implement `auth.py` (single-owner password/PIN verification via secrets/env, constant-time compare, session expiry, logout, fail-closed) and `settings_service.py` (Owner Cost Tier `25%/35%/42%/50%` default `50%`, default reorder threshold `3`, alert prefs) | `F01` | `PLANNED` | — |
-| **F02-T02** | Add `tests/test_auth_and_settings.py` (fail-closed auth, valid/invalid login, session timeout, logout clear, settings defaults/validation/persistence) | `F02-T01` | `PLANNED` | — |
-| **F02-T03** | Create `app.py` Streamlit shell (login gate blocking unauthenticated data access, sidebar navigation, logout, and working Settings page) | `F02-T02` | `PLANNED` | — |
+| **F03-T01** | Create verified `catalog_data.py` (57 Nutrition SKUs, 34 base products, 15 categories, 285 exact PDF prices, VP, PDF page refs, 7 exclusions) + `catalog_service.py` (seed/sync to `Products_Master`, tier lookup, cascading filter helpers) | `F01`, `F02` | `PLANNED` | — |
+| **F03-T02** | Add `tests/test_catalog.py` (verify 57 SKUs, 15 category counts, 285 exact prices, monotonicity, `080K` vs `1291` quirk, 7 exclusions absent, cascading filters) | `F03-T01` | `PLANNED` | — |
+| **F03-T03** | Build `ui/catalog_view.py` and wire into `app.py` (`All Products` view, `Category → Base Product → Flavor → Pack Size/Unit` cascading filters, instant SKU/name search, Customer Discount Level dropdown) | `F03-T02` | `PLANNED` | — |
