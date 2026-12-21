@@ -21,6 +21,7 @@ from auth import (
     logout_session,
 )
 from catalog_service import CatalogService
+from dashboard_service import DashboardService
 from exchanges_service import ExchangesService
 from inventory_service import InventoryService
 from payments_service import PaymentsService
@@ -38,6 +39,7 @@ from storage import (
     get_storage,
 )
 from ui.catalog_view import render_catalog_view
+from ui.dashboard_view import render_dashboard_view
 from ui.exchanges_view import render_exchanges_view
 from ui.inventory_view import render_inventory_view
 from ui.payments_view import render_payments_view
@@ -45,14 +47,14 @@ from ui.sales_view import render_sales_view
 
 
 NAV_PAGES: tuple[str, ...] = (
-    "Team Exchanges",
-    "Payments & Dues",
-    "Sales & Billing",
-    "Inventory & Stock",
-    "Catalog & Prices",
-    "Settings",
     "Dashboard",
+    "Catalog & Prices",
+    "Inventory & Stock",
+    "Sales & Billing",
+    "Payments & Dues",
+    "Team Exchanges",
     "WhatsApp Alerts",
+    "Settings",
 )
 
 UPCOMING_MODULES: dict[str, tuple[str, str]] = {
@@ -291,6 +293,14 @@ def main() -> None:
     sales_service = SalesService(storage, inventory_service, settings_service)
     payments_service = PaymentsService(storage, sales_service)
     exchanges_service = ExchangesService(storage, inventory_service, settings_service)
+    dashboard_service = DashboardService(
+        storage,
+        inventory_service,
+        sales_service,
+        payments_service,
+        exchanges_service,
+        settings_service,
+    )
     try:
         current_settings = settings_service.get_all_settings()
         catalog_service.seed_missing_products(
@@ -315,7 +325,12 @@ def main() -> None:
             logout_session(st.session_state)
             st.rerun()
 
-    if selected_page == "Team Exchanges":
+    if selected_page == "Dashboard":
+        render_dashboard_view(
+            dashboard_service,
+            owner_cost_tier=current_settings["owner_cost_tier"],
+        )
+    elif selected_page == "Team Exchanges":
         render_exchanges_view(
             exchanges_service,
             inventory_service,

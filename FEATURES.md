@@ -16,8 +16,8 @@
 | **F05** | Clients, Multi-Item Billing & Initial Payments | F03, F04 | `VERIFIED` *(3/3 tasks verified; 38/38 pytest + live browser & linked reversal verified)* |
 | **F06** | Receivables, Subsequent Collections & Opening Dues | F05 | `VERIFIED` *(3/3 tasks verified; 42/42 pytest + live browser verified)* |
 | **F07** | Inter-Team Borrowed/Lent Exchanges & Settlements | F04 | `VERIFIED` *(3/3 tasks verified; 47/47 pytest + live browser verified)* |
-| **F08** | Dashboard & Reports (Gross Profit, Stock Value, Dues) | F04, F06, F07 | `PLANNED` *(awaiting user approval to start F08-T01)* |
-| **F09** | Twice-Daily WhatsApp Alerts (9 AM & 8 PM IST) & Scheduler | F04, F06, F07 | `PLANNED` |
+| **F08** | Dashboard & Reports (Gross Profit, Stock Value, Dues) | F04, F06, F07 | `VERIFIED` *(3/3 tasks verified; 49/49 pytest + live browser reconciliation verified)* |
+| **F09** | Twice-Daily WhatsApp Alerts (9 AM & 8 PM IST) & Scheduler | F04, F06, F07 | `PLANNED` *(awaiting user approval to start F09-T01)* |
 | **F10** | End-to-End Integration, UAT & Streamlit Cloud Deployment | F08, F09 | `PLANNED` |
 
 ---
