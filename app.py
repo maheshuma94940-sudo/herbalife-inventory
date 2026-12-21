@@ -22,6 +22,7 @@ from auth import (
 )
 from catalog_service import CatalogService
 from inventory_service import InventoryService
+from sales_service import SalesService
 from settings_service import (
     SettingsService,
     SettingsValidationError,
@@ -36,14 +37,15 @@ from storage import (
 )
 from ui.catalog_view import render_catalog_view
 from ui.inventory_view import render_inventory_view
+from ui.sales_view import render_sales_view
 
 
 NAV_PAGES: tuple[str, ...] = (
+    "Sales & Billing",
     "Inventory & Stock",
     "Catalog & Prices",
     "Settings",
     "Dashboard",
-    "Sales & Billing",
     "Payments & Dues",
     "Team Exchanges",
     "WhatsApp Alerts",
@@ -282,6 +284,7 @@ def main() -> None:
     settings_service = SettingsService(storage)
     catalog_service = CatalogService(storage)
     inventory_service = InventoryService(storage, catalog_service)
+    sales_service = SalesService(storage, inventory_service, settings_service)
     try:
         current_settings = settings_service.get_all_settings()
         catalog_service.seed_missing_products(
@@ -306,7 +309,13 @@ def main() -> None:
             logout_session(st.session_state)
             st.rerun()
 
-    if selected_page == "Inventory & Stock":
+    if selected_page == "Sales & Billing":
+        render_sales_view(
+            sales_service,
+            inventory_service,
+            owner_cost_tier=current_settings["owner_cost_tier"],
+        )
+    elif selected_page == "Inventory & Stock":
         render_inventory_view(
             inventory_service,
             catalog_service,

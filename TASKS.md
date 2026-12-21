@@ -1,10 +1,10 @@
 # TASKS.md — Vamsi Herbalife Business Management System
 
 ## Current Project State
-- **Active Feature:** `F05` — Clients, Multi-Item Billing & Initial Payments *(planned, awaiting approval)*
-- **Active Task:** None (`F05-T01` planned, awaiting approval)
-- **Last Verified Task:** `F04-T03` — `ui/inventory_view.py` + live stock wiring in `app.py` (live browser screenshot verified `4114` qty 5, `₹6,230.00` Owner / `₹10,895.00` MRP, Low-Stock `56` on 2026-12-21; **`F04` Feature Gate `VERIFIED`**)
-- **Git State:** `main` tracking `origin/main` (`https://github.com/maheshuma94940-sudo/herbalife-inventory.git`); `F02` pushed (`179e926`); `F03` & `F04` ready for commit/push.
+- **Active Feature:** `F06` — Receivables, Subsequent Collections & Opening Dues *(planned, awaiting approval)*
+- **Active Task:** None (`F06-T01` planned, awaiting approval)
+- **Last Verified Task:** `F05-T03` — `ui/sales_view.py` + `app.py` wiring (live browser screenshots verified `INV-4064A7727BEA` `-2`, `INV-799654C05EED` `-1`, linked `REVERSAL_IN` `+2`/`+1` restoring `4114` stock back to `5` with `unit_cost_snapshot=1246` on 2026-12-21; **`F05` Feature Gate `VERIFIED`**)
+- **Git State:** `main` tracking `origin/main` (`https://github.com/maheshuma94940-sudo/herbalife-inventory.git`); `F03` & `F04` pushed (`ef0ac06`).
 - **Environment & Verification Notes:**
   - Local folder (`C:\Uma\Rudransh AI Labs\Client Projects\Vamsi`), PowerShell, and Git (`2.56.1.windows.2`) are `VERIFIED_AVAILABLE`.
   - Windows agent sandbox blocks `py.exe`/`python.exe` (`WindowsApps` aliases / user-profile Python 3.12 outside connected folders). Pure-Python checks run in Cloud VM (`Python 3.11.2`); local `py -m py_compile` & `py -m pytest -q` (`pytest 9.2.0` confirmed on user's machine) follow `VERIFICATION_BLOCKED` → user local run → `VERIFIED` protocol.
@@ -14,7 +14,7 @@
   - Negative Stock Policy: **Strictly block** unauthorized negative stock (`ASSUMPTION`).
   - `529K` Dates Caramel Pack Size: Tagged as `500 gms` based on merged 500 gms price/VP block (`ASSUMPTION`).
 - **Known Defects / Blockers:** None.
-- **Next Eligible Task (Pending Approval):** `F05-T01` — `sales_service.py` (clients directory, multi-item invoices, custom line price override, immutable snapshots, Gross Profit, atomic stock deduction, initial payment & linked reversal).
+- **Next Eligible Task (Pending Approval):** `F06-T01` — `payments_service.py` (client receivables summary, subsequent balance collections with overpayment block, follow-up date & status updates, due/overdue queries, and pre-existing opening dues via manual entry + Excel/CSV template/import with zero sales/profit/stock impact).
 
 ---
 
@@ -68,10 +68,20 @@
 
 ---
 
-## Feature `F05` — Clients, Multi-Item Billing & Initial Payments (`PLANNED`)
+## Feature `F05` — Clients, Multi-Item Billing & Initial Payments (`VERIFIED`)
+
+| Task ID | Objective | Dependencies | Status | Verification Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| **F05-T01** | Implement `sales_service.py` (client directory CRUD, multi-item invoice creation with custom selling price override, immutable price/cost snapshots, Gross Profit, atomic stock deduction with repeated-SKU negative-stock guard, initial full/partial/unpaid payment + overpayment block, linked invoice reversal) | `F03`, `F04` | `VERIFIED` | `py -m pytest -q` passed (`38 passed in 1.38s` total across all 5 test files) on 2026-12-21. |
+| **F05-T02** | Add `tests/test_sales.py` (client CRUD, multi-line invoice math, Gross Profit, custom override, repeated-SKU negative-stock block, overpayment rejection, linked reversal restoring stock) | `F05-T01` | `VERIFIED` | `py -m pytest -q` passed (`38 passed in 1.38s` total across all 5 test files) on 2026-12-21. |
+| **F05-T03** | Build `ui/sales_view.py` and wire into `app.py` (Client Directory, Multi-Item Invoice Builder, Invoice History & Linked Reversal) | `F05-T02` | `VERIFIED` | Live browser screenshots verified on 2026-12-21 (`INV-4064A7727BEA` `-2` & `INV-799654C05EED` `-1` + linked `REVERSAL_IN` `+2`/`+1` restoring `4114` stock back to `5`, `unit_cost_snapshot=1246`, zero hard deletes). |
+
+---
+
+## Feature `F06` — Receivables, Subsequent Collections & Opening Dues (`PLANNED`)
 
 | Task ID | Proposed Objective | Dependencies | Status | Verification Evidence |
 | :--- | :--- | :--- | :--- | :--- |
-| **F05-T01** | Implement `sales_service.py` (client directory CRUD, multi-item invoice creation with custom selling price override, immutable price/cost snapshots, Gross Profit, atomic stock deduction with repeated-SKU negative-stock guard, initial full/partial/unpaid payment + overpayment block, linked invoice reversal) | `F03`, `F04` | `PLANNED` | — |
-| **F05-T02** | Add `tests/test_sales.py` (client CRUD, multi-line invoice math, Gross Profit, custom override, repeated-SKU negative-stock block, overpayment rejection, linked reversal restoring stock) | `F05-T01` | `PLANNED` | — |
-| **F05-T03** | Build `ui/sales_view.py` and wire into `app.py` (Client Directory, Multi-Item Invoice Builder, Invoice History & Linked Reversal) | `F05-T02` | `PLANNED` | — |
+| **F06-T01** | Implement `payments_service.py` (open receivables aggregation across invoices + opening dues, subsequent partial/full balance collections with overpayment guard, invoice status & follow-up date sync, due/overdue follow-up query, manual & Excel/CSV Opening Dues template + idempotent importer with zero impact on sales/profit/stock) | `F05` | `PLANNED` | — |
+| **F06-T02** | Add `tests/test_payments.py` (subsequent partial/full collection math, overpayment block, opening dues zero-impact on sales/profit/stock, follow-up due/overdue queries, Excel/CSV opening dues validation & duplicate prevention) | `F06-T01` | `PLANNED` | — |
+| **F06-T03** | Build `ui/payments_view.py` and wire into `app.py` (Pending Dues Summary, Record Collection, Opening Dues Manual + Excel/CSV Import, Due/Overdue Follow-Ups) | `F06-T02` | `PLANNED` | — |

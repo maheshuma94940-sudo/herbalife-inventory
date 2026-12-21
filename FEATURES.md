@@ -13,8 +13,8 @@
 | **F02** | Single-Owner Authentication, Navigation & Settings | F01 | `VERIFIED` *(3/3 tasks verified; 21/21 pytest + live browser verified)* |
 | **F03** | Official 57-SKU Catalog, Filters & Tier Pricing | F01, F02 | `VERIFIED` *(3/3 tasks verified; 27/27 pytest + live browser verified)* |
 | **F04** | Inventory Ledger, Opening Stock & Custom Thresholds | F01, F03 | `VERIFIED` *(3/3 tasks verified; 33/33 pytest + live browser verified)* |
-| **F05** | Clients, Multi-Item Billing & Initial Payments | F03, F04 | `PLANNED` *(awaiting user approval to start F05-T01)* |
-| **F06** | Receivables, Subsequent Collections & Opening Dues | F05 | `PLANNED` |
+| **F05** | Clients, Multi-Item Billing & Initial Payments | F03, F04 | `VERIFIED` *(3/3 tasks verified; 38/38 pytest + live browser & linked reversal verified)* |
+| **F06** | Receivables, Subsequent Collections & Opening Dues | F05 | `PLANNED` *(awaiting user approval to start F06-T01)* |
 | **F07** | Inter-Team Borrowed/Lent Exchanges & Settlements | F04 | `PLANNED` |
 | **F08** | Dashboard & Reports (Gross Profit, Stock Value, Dues) | F04, F06, F07 | `PLANNED` |
 | **F09** | Twice-Daily WhatsApp Alerts (9 AM & 8 PM IST) & Scheduler | F04, F06, F07 | `PLANNED` |
