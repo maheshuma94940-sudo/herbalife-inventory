@@ -1,10 +1,11 @@
 # TASKS.md — Vamsi Herbalife Business Management System
 
 ## Current Project State
-- **Active Feature:** `F06` — Receivables, Subsequent Collections & Opening Dues *(planned, awaiting approval)*
-- **Active Task:** None (`F06-T01` planned, awaiting approval)
+- **Active Feature:** `F07` — Inter-Team Borrowed/Lent Exchanges & Settlements *(planned, awaiting approval)*
+- **Active Task:** None (`F07-T01` planned, awaiting approval)
+- **Last Verified Task:** `F06-T03` — `ui/payments_view.py` + `app.py` wiring (live browser screenshot verified `OPD-F444B53E2971` Mahesh `₹1,500.00` original, `₹500.00` paid, `₹1,000.00` balance `PARTIAL`, `Invoice Dues ₹0.00` on 2026-12-21; **`F06` Feature Gate `VERIFIED`**)
 - **Last Verified Task:** `F05-T03` — `ui/sales_view.py` + `app.py` wiring (live browser screenshots verified `INV-4064A7727BEA` `-2`, `INV-799654C05EED` `-1`, linked `REVERSAL_IN` `+2`/`+1` restoring `4114` stock back to `5` with `unit_cost_snapshot=1246` on 2026-12-21; **`F05` Feature Gate `VERIFIED`**)
-- **Git State:** `main` tracking `origin/main` (`https://github.com/maheshuma94940-sudo/herbalife-inventory.git`); `F03` & `F04` pushed (`ef0ac06`).
+- **Git State:** `main` tracking `origin/main` (`https://github.com/maheshuma94940-sudo/herbalife-inventory.git`); `F05` pushed (`1f1d357`).
 - **Environment & Verification Notes:**
   - Local folder (`C:\Uma\Rudransh AI Labs\Client Projects\Vamsi`), PowerShell, and Git (`2.56.1.windows.2`) are `VERIFIED_AVAILABLE`.
   - Windows agent sandbox blocks `py.exe`/`python.exe` (`WindowsApps` aliases / user-profile Python 3.12 outside connected folders). Pure-Python checks run in Cloud VM (`Python 3.11.2`); local `py -m py_compile` & `py -m pytest -q` (`pytest 9.2.0` confirmed on user's machine) follow `VERIFICATION_BLOCKED` → user local run → `VERIFIED` protocol.
@@ -14,7 +15,7 @@
   - Negative Stock Policy: **Strictly block** unauthorized negative stock (`ASSUMPTION`).
   - `529K` Dates Caramel Pack Size: Tagged as `500 gms` based on merged 500 gms price/VP block (`ASSUMPTION`).
 - **Known Defects / Blockers:** None.
-- **Next Eligible Task (Pending Approval):** `F06-T01` — `payments_service.py` (client receivables summary, subsequent balance collections with overpayment block, follow-up date & status updates, due/overdue queries, and pre-existing opening dues via manual entry + Excel/CSV template/import with zero sales/profit/stock impact).
+- **Next Eligible Task (Pending Approval):** `F07-T01` — `exchanges_service.py` (inter-team `BORROWED_IN` / `LENT_OUT` exchanges, `STOCK_REPLACEMENT` vs `CASH_PAYMENT` settlements, return follow-up tracking, due/overdue queries, double-settlement block).
 
 ---
 
@@ -78,10 +79,20 @@
 
 ---
 
-## Feature `F06` — Receivables, Subsequent Collections & Opening Dues (`PLANNED`)
+## Feature `F06` — Receivables, Subsequent Collections & Opening Dues (`VERIFIED`)
+
+| Task ID | Objective | Dependencies | Status | Verification Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| **F06-T01** | Implement `payments_service.py` (open receivables aggregation across invoices + opening dues, subsequent partial/full balance collections with overpayment guard, invoice status & follow-up date sync, due/overdue follow-up query, manual & Excel/CSV Opening Dues template + idempotent importer with zero impact on sales/profit/stock) | `F05` | `VERIFIED` | User confirmed local `py -m py_compile payments_service.py` passed on 2026-12-21. |
+| **F06-T02** | Add `tests/test_payments.py` (subsequent partial/full collection math, overpayment block, opening dues zero-impact on sales/profit/stock, follow-up due/overdue queries, Excel/CSV opening dues validation & duplicate prevention) | `F06-T01` | `VERIFIED` | `py -m pytest -q` passed (`42 passed in 1.27s` total across all 6 test files) on 2026-12-21. |
+| **F06-T03** | Build `ui/payments_view.py` and wire into `app.py` (Pending Dues Summary, Record Collection, Opening Dues Manual + Excel/CSV Import, Due/Overdue Follow-Ups) | `F06-T02` | `VERIFIED` | Live browser screenshot verified on 2026-12-21 (`OPD-F444B53E2971` Mahesh `₹1,500.00` original, `₹500.00` paid, `₹1,000.00` balance `PARTIAL`, `Invoice Dues ₹0.00`). |
+
+---
+
+## Feature `F07` — Inter-Team Borrowed/Lent Exchanges & Settlements (`PLANNED`)
 
 | Task ID | Proposed Objective | Dependencies | Status | Verification Evidence |
 | :--- | :--- | :--- | :--- | :--- |
-| **F06-T01** | Implement `payments_service.py` (open receivables aggregation across invoices + opening dues, subsequent partial/full balance collections with overpayment guard, invoice status & follow-up date sync, due/overdue follow-up query, manual & Excel/CSV Opening Dues template + idempotent importer with zero impact on sales/profit/stock) | `F05` | `PLANNED` | — |
-| **F06-T02** | Add `tests/test_payments.py` (subsequent partial/full collection math, overpayment block, opening dues zero-impact on sales/profit/stock, follow-up due/overdue queries, Excel/CSV opening dues validation & duplicate prevention) | `F06-T01` | `PLANNED` | — |
-| **F06-T03** | Build `ui/payments_view.py` and wire into `app.py` (Pending Dues Summary, Record Collection, Opening Dues Manual + Excel/CSV Import, Due/Overdue Follow-Ups) | `F06-T02` | `PLANNED` | — |
+| **F07-T01** | Implement `exchanges_service.py` (`Team_Exchanges` ledger, `BORROWED_IN` `+stock` / `LENT_OUT` `-stock` w/ negative-stock block, `STOCK_REPLACEMENT` vs `CASH_PAYMENT` settlements, return follow-up tracking & due/overdue queries, double-settlement guard) | `F04` | `PLANNED` | — |
+| **F07-T02** | Add `tests/test_exchanges.py` (stock impact on borrow/lend, insufficient-stock block on lend/replace, cash settlement zero-stock impact, double-settlement block, due/overdue return follow-ups) | `F07-T01` | `PLANNED` | — |
+| **F07-T03** | Build `ui/exchanges_view.py` and wire into `app.py` (Record Borrow/Lent, Pending Exchanges & Settlement, Due/Overdue Return Follow-Ups, History) | `F07-T02` | `PLANNED` | — |
