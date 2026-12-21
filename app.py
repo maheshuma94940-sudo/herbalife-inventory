@@ -21,6 +21,7 @@ from auth import (
     logout_session,
 )
 from catalog_service import CatalogService
+from exchanges_service import ExchangesService
 from inventory_service import InventoryService
 from payments_service import PaymentsService
 from sales_service import SalesService
@@ -37,19 +38,20 @@ from storage import (
     get_storage,
 )
 from ui.catalog_view import render_catalog_view
+from ui.exchanges_view import render_exchanges_view
 from ui.inventory_view import render_inventory_view
 from ui.payments_view import render_payments_view
 from ui.sales_view import render_sales_view
 
 
 NAV_PAGES: tuple[str, ...] = (
+    "Team Exchanges",
     "Payments & Dues",
     "Sales & Billing",
     "Inventory & Stock",
     "Catalog & Prices",
     "Settings",
     "Dashboard",
-    "Team Exchanges",
     "WhatsApp Alerts",
 )
 
@@ -288,6 +290,7 @@ def main() -> None:
     inventory_service = InventoryService(storage, catalog_service)
     sales_service = SalesService(storage, inventory_service, settings_service)
     payments_service = PaymentsService(storage, sales_service)
+    exchanges_service = ExchangesService(storage, inventory_service, settings_service)
     try:
         current_settings = settings_service.get_all_settings()
         catalog_service.seed_missing_products(
@@ -312,7 +315,13 @@ def main() -> None:
             logout_session(st.session_state)
             st.rerun()
 
-    if selected_page == "Payments & Dues":
+    if selected_page == "Team Exchanges":
+        render_exchanges_view(
+            exchanges_service,
+            inventory_service,
+            owner_cost_tier=current_settings["owner_cost_tier"],
+        )
+    elif selected_page == "Payments & Dues":
         render_payments_view(payments_service, sales_service)
     elif selected_page == "Sales & Billing":
         render_sales_view(

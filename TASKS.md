@@ -1,11 +1,11 @@
 # TASKS.md — Vamsi Herbalife Business Management System
 
 ## Current Project State
-- **Active Feature:** `F07` — Inter-Team Borrowed/Lent Exchanges & Settlements *(planned, awaiting approval)*
-- **Active Task:** None (`F07-T01` planned, awaiting approval)
+- **Active Feature:** `F08` — Dashboard & Reports *(planned, awaiting approval)*
+- **Active Task:** None (`F08-T01` planned, awaiting approval)
+- **Last Verified Task:** `F07-T03` — `ui/exchanges_view.py` + `app.py` wiring (live browser screenshot verified `EXG-08508A1860E1` `BORROWED_IN` `4114 × 2`, `₹2,492.00` value, `0` overdue for `2026-12-22`, stock-effect hint on 2026-12-21; **`F07` Feature Gate `VERIFIED`**)
 - **Last Verified Task:** `F06-T03` — `ui/payments_view.py` + `app.py` wiring (live browser screenshot verified `OPD-F444B53E2971` Mahesh `₹1,500.00` original, `₹500.00` paid, `₹1,000.00` balance `PARTIAL`, `Invoice Dues ₹0.00` on 2026-12-21; **`F06` Feature Gate `VERIFIED`**)
-- **Last Verified Task:** `F05-T03` — `ui/sales_view.py` + `app.py` wiring (live browser screenshots verified `INV-4064A7727BEA` `-2`, `INV-799654C05EED` `-1`, linked `REVERSAL_IN` `+2`/`+1` restoring `4114` stock back to `5` with `unit_cost_snapshot=1246` on 2026-12-21; **`F05` Feature Gate `VERIFIED`**)
-- **Git State:** `main` tracking `origin/main` (`https://github.com/maheshuma94940-sudo/herbalife-inventory.git`); `F05` pushed (`1f1d357`).
+- **Git State:** `main` tracking `origin/main` (`https://github.com/maheshuma94940-sudo/herbalife-inventory.git`); `F06` pushed (`cb9c59f`).
 - **Environment & Verification Notes:**
   - Local folder (`C:\Uma\Rudransh AI Labs\Client Projects\Vamsi`), PowerShell, and Git (`2.56.1.windows.2`) are `VERIFIED_AVAILABLE`.
   - Windows agent sandbox blocks `py.exe`/`python.exe` (`WindowsApps` aliases / user-profile Python 3.12 outside connected folders). Pure-Python checks run in Cloud VM (`Python 3.11.2`); local `py -m py_compile` & `py -m pytest -q` (`pytest 9.2.0` confirmed on user's machine) follow `VERIFICATION_BLOCKED` → user local run → `VERIFIED` protocol.
@@ -15,7 +15,7 @@
   - Negative Stock Policy: **Strictly block** unauthorized negative stock (`ASSUMPTION`).
   - `529K` Dates Caramel Pack Size: Tagged as `500 gms` based on merged 500 gms price/VP block (`ASSUMPTION`).
 - **Known Defects / Blockers:** None.
-- **Next Eligible Task (Pending Approval):** `F07-T01` — `exchanges_service.py` (inter-team `BORROWED_IN` / `LENT_OUT` exchanges, `STOCK_REPLACEMENT` vs `CASH_PAYMENT` settlements, return follow-up tracking, due/overdue queries, double-settlement block).
+- **Next Eligible Task (Pending Approval):** `F08-T01` — `dashboard_service.py` (reconciled KPIs across inventory, receivables, exchanges, monthly sales/collections/Gross Profit, and CSV/Excel report exports).
 
 ---
 
@@ -89,10 +89,20 @@
 
 ---
 
-## Feature `F07` — Inter-Team Borrowed/Lent Exchanges & Settlements (`PLANNED`)
+## Feature `F07` — Inter-Team Borrowed/Lent Exchanges & Settlements (`VERIFIED`)
+
+| Task ID | Objective | Dependencies | Status | Verification Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| **F07-T01** | Implement `exchanges_service.py` (`Team_Exchanges` ledger, `BORROWED_IN` `+stock` / `LENT_OUT` `-stock` w/ negative-stock block, `STOCK_REPLACEMENT` vs `CASH_PAYMENT` settlements, return follow-up tracking & due/overdue queries, double-settlement guard) | `F04` | `VERIFIED` | `py -m pytest -q` passed (`47 passed in 1.39s` total across all 7 test files) on 2026-12-21. |
+| **F07-T02** | Add `tests/test_exchanges.py` (stock impact on borrow/lend, insufficient-stock block on lend/replace, cash settlement zero-stock impact, double-settlement block, due/overdue return follow-ups) | `F07-T01` | `VERIFIED` | `py -m pytest -q` passed (`47 passed in 1.39s` total across all 7 test files) on 2026-12-21. |
+| **F07-T03** | Build `ui/exchanges_view.py` and wire into `app.py` (Record Borrow/Lent, Pending Exchanges & Settlement, Due/Overdue Return Follow-Ups, History) | `F07-T02` | `VERIFIED` | Live browser screenshot verified on 2026-12-21 (`EXG-08508A1860E1` `BORROWED_IN` `4114 × 2`, `₹2,492.00` value, `0` overdue for `2026-12-22`, stock-effect hint rendered cleanly). |
+
+---
+
+## Feature `F08` — Dashboard & Reports (`PLANNED`)
 
 | Task ID | Proposed Objective | Dependencies | Status | Verification Evidence |
 | :--- | :--- | :--- | :--- | :--- |
-| **F07-T01** | Implement `exchanges_service.py` (`Team_Exchanges` ledger, `BORROWED_IN` `+stock` / `LENT_OUT` `-stock` w/ negative-stock block, `STOCK_REPLACEMENT` vs `CASH_PAYMENT` settlements, return follow-up tracking & due/overdue queries, double-settlement guard) | `F04` | `PLANNED` | — |
-| **F07-T02** | Add `tests/test_exchanges.py` (stock impact on borrow/lend, insufficient-stock block on lend/replace, cash settlement zero-stock impact, double-settlement block, due/overdue return follow-ups) | `F07-T01` | `PLANNED` | — |
-| **F07-T03** | Build `ui/exchanges_view.py` and wire into `app.py` (Record Borrow/Lent, Pending Exchanges & Settlement, Due/Overdue Return Follow-Ups, History) | `F07-T02` | `PLANNED` | — |
+| **F08-T01** | Implement `dashboard_service.py` (reconciled live KPIs: stock units, dual Owner Cost + MRP valuation, low-stock count, client dues, pending borrowed/lent counts, monthly sales/collections/Gross Profit clearly labeled, plus CSV/Excel export builders) | `F04`, `F06`, `F07` | `PLANNED` | — |
+| **F08-T02** | Add `tests/test_dashboard.py` (100% reconciliation across ledgers, reversed invoices & voided payments excluded, opening dues excluded from sales & Gross Profit, monthly filter, CSV/Excel exports) | `F08-T01` | `PLANNED` | — |
+| **F08-T03** | Build `ui/dashboard_view.py` and wire as default home screen in `app.py` (KPI cards, charts, action queue, CSV/Excel downloads) | `F08-T02` | `PLANNED` | — |
